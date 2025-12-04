@@ -1,0 +1,13 @@
+{
+  "name": "gym-dashboard",
+  "version": "1.0.0",
+  "description": "Simple gym dashboard showing 10 SQL reports from FinalProject.db",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7"
+  }
+}

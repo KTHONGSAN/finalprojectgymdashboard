@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gym Management Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Gym Management Dashboard</h1>
+    <p>Click a report to view data from FinalProject.db</p>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>Reports</h2>
+      <button data-report="1">1. Faculty Members</button>
+      <button data-report="2">2. Payments by Method & Status</button>
+      <button data-report="3">3. Students & Faculty</button>
+      <button data-report="4">4. Memberships with Payments</button>
+      <button data-report="5">5. Card Memberships</button>
+      <button data-report="6">6. Externals & Instructors</button>
+      <button data-report="7">7. Students or Employees</button>
+      <button data-report="8">8. Amount per Method (0–450)</button>
+      <button data-report="9">9. Employees</button>
+      <button data-report="10">10. Yoga Courses</button>
+    </aside>
+
+    <section class="content">
+      <div class="report-header">
+        <h2 id="report-title">Select a report on the left</h2>
+        <p id="report-description">
+          Data will be loaded from the SQLite database and displayed in the table below.
+        </p>
+      </div>
+      <div id="table-container" class="table-container">
+        <!-- Table will be injected here by the script below -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>Final Project – Gym Database Dashboard</small>
+  </footer>
+
+  <!-- Inline JS instead of external main.js -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('✅ Inline dashboard script running');
+
+      const buttons = document.querySelectorAll('.sidebar button');
+      const titleEl = document.getElementById('report-title');
+      const descEl = document.getElementById('report-description');
+      const tableContainer = document.getElementById('table-container');
+
+      console.log('Found buttons:', buttons.length);
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reportId = btn.getAttribute('data-report');
+          console.log('🖱️ Clicked report button:', reportId);
+          loadReport(reportId);
+        });
+      });
+
+      async function loadReport(id) {
+        try {
+          titleEl.textContent = 'Loading report ' + id + '...';
+          descEl.textContent = 'Please wait while data is retrieved from the database.';
+          tableContainer.innerHTML = '';
+
+          const url = '/api/report/' + id;
+          console.log('🌐 Fetching:', url);
+
+          const response = await fetch(url);
+          console.log('Response status:', response.status);
+
+          if (!response.ok) {
+            const errText = 'HTTP error ' + response.status;
+            descEl.textContent = errText;
+            throw new Error(errText);
+          }
+
+          const data = await response.json();
+          console.log('Received data:', data);
+
+          titleEl.textContent = data.title || ('Report ' + id);
+          descEl.textContent = 'Showing ' + data.rows.length + ' row(s).';
+
+          renderTable(data.columns, data.rows);
+        } catch (error) {
+          console.error('❌ Error loading report:', error);
+          titleEl.textContent = 'Error loading report';
+          descEl.textContent = error.message;
+
+          tableContainer.innerHTML = '';
+          const msg = document.createElement('p');
+          msg.textContent = 'An error occurred while loading the report. Check the browser console for details.';
+          tableContainer.appendChild(msg);
+        }
+      }
+
+      function renderTable(columns, rows) {
+        tableContainer.innerHTML = '';
+
+        if (!columns || columns.length === 0) {
+          const msg = document.createElement('p');
+          msg.textContent = 'No data returned for this report.';
+          tableContainer.appendChild(msg);
+          return;
+        }
+
+        const table = document.createElement('table');
+        table.classList.add('data-table');
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        columns.forEach((col) => {
+          const th = document.createElement('th');
+          th.textContent = col;
+          headerRow.appendChild(th);
+        });
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        rows.forEach((row) => {
+          const tr = document.createElement('tr');
+          columns.forEach((col) => {
+            const td = document.createElement('td');
+            td.textContent = row[col];
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        tableContainer.appendChild(table);
+      }
+    });
+  </script>
+</body>
+</html>
